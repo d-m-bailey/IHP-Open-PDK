@@ -7,15 +7,14 @@ create_cell_testcases.py
     Inserted layers for each cell are
     <cell>_digisub: Rect: DigiSub.drawing-60/0
     <cell>_iso: Rect: nBuLay.drawing-32/0, Ring: NWell.drawing-31/0
-2. Create testcases/sg13g2_cells/<cell>/netlist/<cell>.cdl files 
-    from "libs.ref/cdl/sg13g2_stdcell.cdl" -> 
+2. Create testcases/sg13g2_cells/<cell>/netlist/<cell>.cdl files
+    from "libs.ref/cdl/sg13g2_stdcell.cdl"
 """
 
 # import sys
-from sys import argv, stderr
+from sys import stderr
 import os
 import re
-import time
 from datetime import datetime, timezone
 import argparse
 import pya
@@ -23,7 +22,6 @@ from termcolor import cprint
 from pprint import pprint
 from pathlib import Path
 import shutil
-import difflib
 import logging
 import inspect
 
@@ -250,7 +248,7 @@ def clone_cdl_files(cdl_in: str, cell_list: list, ref_dir: str, out_dir: str,
             else:
                 warn(f'Copy {src_path} -> {dest_path}', verbose=True)
                 shutil.copy2(src_path, dest_path)
-            warn(f'Manual update may be needed', verbose=True)
+            warn('Manual update may be needed', verbose=True)
 
         else:
             info(f'Clone subckt_ref[{cell_ref}] -> {dest_path}', verbose=True)
@@ -314,7 +312,7 @@ def insert_stdcell_frames(gds_in: str, cell_list: list, ref_dir: str, out_dir: s
                 shutil.copy(src_path, dest_path)
             out_dir_by_cell[cell_ref] = os.path.dirname(dest_path)
             warn(f'Copying non library cell {src_path} -> {dest_path}', verbose=verbose)
-            warn(f'Manual update may be needed', verbose=True)
+            warn('Manual update may be needed', verbose=True)
             continue
 
         info(f'Extracting cell => {cell.name}', verbose=True)
@@ -437,12 +435,6 @@ def copy_yaml_files(ref_dir: str, out_dir: str, *, verbose=False):
 
 
 if __name__ == "__main__":
-
-    #if len(argv) < 2:
-        #os.system(f'python3 {argv[0]} -h')
-        #time.sleep(2)
-        #print()
-        # sys.exit()
 
     SCRIPT_DIR = os.path.realpath(__file__)
 
