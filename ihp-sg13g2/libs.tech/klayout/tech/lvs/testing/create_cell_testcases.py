@@ -474,7 +474,7 @@ if __name__ == "__main__":
     if not chk_path.exists():
         die(f'Input path does not exist: {chk_path}')
 
-    CELL_LIST = [os.path.basename(gds_file).replace('.cdl', '') for gds_file
+    CELL_LIST = [os.path.basename(cdl_file).replace('.cdl', '') for cdl_file
                  in find_files_by_extension(ref_dir, '.cdl')]
     pprint(f'{CELL_LIST=}')
 
