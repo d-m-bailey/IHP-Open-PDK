@@ -27,7 +27,7 @@ ind_exc = gatpoly.join(nsd_drw).join(nbulay_drw)
             .join(thickgateox_drw).join(emwind_drw).join(emwihv_drw)
             .join(salblock_drw).join(polyres_drw).join(mim_drw)
             .join(extblock_drw).join(res_drw).join(activ_mask)
-            .join(recog_diode).join(recog_esd).join(substrate_drw)
+            .join(recog_diode).join(recog_esd)
 
 # General
 la_patt = glob_to_case_insensitive_glob("LA")
