@@ -32,6 +32,7 @@ formatter = proc do |_severity, datetime, _progname, msg|
 end
 
 # Create file logger
+File.delete($log) if File.exist?($log)
 file_logger = Logger.new($log)
 file_logger.formatter = formatter
 
@@ -425,6 +426,13 @@ end
 # RF MOS model mapping
 logger.info('Starting SG13G2 LVS RF MOS Model Mapping')
 # %include rule_decks/rfmos_model_mapping.lvs
+
+user_overrides_file = "user_overrides.lvs"
+if File.exist?(user_overrides_file)
+  logger.info("Using user overrides #{user_overrides_file}")
+  load user_overrides_file
+  user_overrides(self, logger, netlist, schematic)
+end
 
 #==================================================
 # ------------ COMPARISON PREPARATIONS ------------

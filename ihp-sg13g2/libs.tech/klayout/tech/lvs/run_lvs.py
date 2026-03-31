@@ -20,11 +20,16 @@
 import argparse
 import os
 import logging
-import klayout.db
+try:
+    import klayout.db as db
+except ModuleNotFoundError:
+    import pya as db
 from datetime import datetime, timezone
 from subprocess import Popen, PIPE, STDOUT
 import time
 import sys
+import shutil
+from pathlib import Path
 
 
 class ConsoleColorFormatter(logging.Formatter):
@@ -198,6 +203,7 @@ def emit_important_summary(run_dir, run_meta, collector, total_time):
     logging.info("==============================================================================")
     logging.info("Important Summary")
 
+    netlist_path_used = run_meta.get("netlist_path_used") if run_meta else None
     layout_path = run_meta.get("layout_path") if run_meta else None
     topcell = run_meta.get("topcell") if run_meta else None
     effective_net_only = run_meta.get("effective_net_only") if run_meta else False
@@ -218,6 +224,7 @@ def emit_important_summary(run_dir, run_meta, collector, total_time):
         ("Status", status),
         ("Mode", run_mode),
         ("Outcome", outcome),
+        ("Source", os.path.basename(netlist_path_used) if netlist_path_used else "n/a"),
         ("Layout", os.path.basename(layout_path) if layout_path else "n/a"),
         ("Top Cell", topcell or "n/a"),
         ("Results Dir", run_dir),
@@ -345,7 +352,7 @@ def get_top_cell_names(gds_path):
     List of string
         Names of the top cell in the layout.
     """
-    layout = klayout.db.Layout()
+    layout = db.Layout()
     layout.read(gds_path)
     top_cells = [t.name for t in layout.top_cells()]
 
@@ -439,7 +446,7 @@ def create_dummy_layout(layout_path, topcell_name):
     topcell_name : str
         Top cell name for the temporary layout.
     """
-    layout = klayout.db.Layout()
+    layout = db.Layout()
     layout.dbu = 0.001
     layout.create_cell(topcell_name)
     layout.write(layout_path)
@@ -608,6 +615,21 @@ def run_check(lvs_file: str, path: str, run_dir: str, sws: dict):
     }
 
 
+def create_local_lvs_files(args, run_dir):
+    pdk_lvs_dir = Path(__file__).resolve().parent
+    try:
+        os.symlink(pdk_lvs_dir / "rule_decks", Path(run_dir) / "rule_decks")
+    except FileExistsError:
+        pass
+
+    local_rule = Path(run_dir) / "sg13g2.lvs"
+    if local_rule.exists():
+        logging.info(f"Reusing local lvs rule file {local_rule}.")
+    else:
+        shutil.copy2(pdk_lvs_dir / "sg13g2.lvs", local_rule)
+    return local_rule
+
+
 def main(lvs_run_dir: str, args: argparse.Namespace):
     """
     Main function to run the LVS.
@@ -698,9 +720,7 @@ def main(lvs_run_dir: str, args: argparse.Namespace):
             )
             exit(1)
 
-    lvs_rule_deck = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "sg13g2.lvs"
-    )
+    lvs_rule_deck = create_local_lvs_files(args, lvs_run_dir)
 
     # Get run switches
     switches = generate_klayout_switches(
